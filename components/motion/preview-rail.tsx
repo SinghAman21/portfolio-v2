@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 export interface PreviewRailItem {
   id: string;
   label: string;
+  level?: number;
   description?: ReactNode;
   href: string;
   target?: "_blank" | "_self" | "_parent" | "_top";
@@ -20,6 +21,7 @@ export interface PreviewRailProps {
   items: PreviewRailItem[];
   orientation?: "vertical" | "horizontal";
   activeId?: string;
+  completedCount?: number;
   defaultActiveId?: string;
   onActiveChange?: (id: string) => void;
   renderPreview?: (item: PreviewRailItem) => ReactNode;
@@ -46,6 +48,7 @@ export function PreviewRail({
   items,
   orientation = "vertical",
   activeId,
+  completedCount = 0,
   defaultActiveId,
   onActiveChange,
   renderPreview,
@@ -69,10 +72,10 @@ export function PreviewRail({
     : (items[0]?.id ?? "");
   const displayedId = hoveredId ?? focusedId ?? "";
   const displayedIndex = items.findIndex((item) => item.id === displayedId);
-  const rowTemplate = items.length
-    ? `repeat(${items.length}, 1.25rem)`
-    : undefined;
   const isHorizontal = orientation === "horizontal";
+  const rowTemplate = items.length
+    ? `repeat(${items.length}, ${isHorizontal ? "1.25rem" : "0.6rem"})`
+    : undefined;
 
   const selectItem = (id: string) => {
     if (activeId === undefined) setInternalActiveId(id);
@@ -107,23 +110,21 @@ export function PreviewRail({
           "relative z-10 grid shrink-0",
           isHorizontal
             ? "h-12 w-fit max-w-full self-center justify-center"
-            : "w-12 content-center",
+            : "w-[7.5rem] content-center",
           railClassName,
         )}
       >
         {items.map((item, index) => {
           const selected = item.id === selectedId;
+          const completed = !isHorizontal && index < completedCount;
           const displayed = item.id === displayedId;
           const highlighted = displayed;
           const distance =
             displayedIndex < 0 ? Number.POSITIVE_INFINITY : Math.abs(index - displayedIndex);
-          const scale = highlighted
-            ? 1
-            : distance === 1
-              ? 0.68
-              : distance === 2
-                ? 0.44
-                : 0.25;
+          const proximity = Math.max(0, 1 - distance / 6);
+          const scale = highlighted ? 1 : Math.max(0.25, proximity);
+          const mainWidth = selected ? 42 : completed ? 48 : 36;
+          const baseWidth = item.level && item.level > 2 ? (mainWidth * 2) / 3 : mainWidth;
 
           return (
             <a
@@ -135,7 +136,7 @@ export function PreviewRail({
                 (item.target === "_blank" ? "noreferrer noopener" : undefined)
               }
               aria-label={item.label}
-              aria-current={selected ? "page" : undefined}
+              aria-current={selected ? "location" : undefined}
               onPointerEnter={() => {
                 if (canHover) setHoveredId(item.id);
               }}
@@ -150,19 +151,29 @@ export function PreviewRail({
                 "relative flex text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 isHorizontal
                   ? "h-12 w-5 items-end justify-center"
-                  : "h-5 w-12 items-center",
+                  : "h-[0.6rem] w-[7.5rem] items-center",
               )}
             >
               <motion.span
                 aria-hidden="true"
-                animate={isHorizontal ? { scaleY: scale } : { scaleX: scale }}
+                animate={
+                  isHorizontal
+                    ? { scaleY: scale }
+                    : {
+                        width: baseWidth + (120 - baseWidth) * proximity,
+                        opacity:
+                          selected || highlighted
+                            ? 1
+                            : Math.max(completed ? 0.65 : 0.3, 0.3 + 0.7 * proximity),
+                      }
+                }
                 transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
                 className={cn(
                   "block bg-current",
                   isHorizontal
                     ? "h-12 w-0.5 origin-bottom"
-                    : "h-0.5 w-12 origin-left",
-                  highlighted ? "text-foreground" : undefined,
+                    : "h-px w-9 origin-left text-neutral-900 dark:text-neutral-100",
+                  highlighted || selected ? "text-foreground" : undefined,
                 )}
               />
             </a>
@@ -181,15 +192,15 @@ export function PreviewRail({
           "pointer-events-none absolute z-50 grid",
           isHorizontal
             ? "top-1/2 left-1/2 h-5 w-fit max-w-full -translate-x-1/2 -translate-y-1/2 justify-center"
-            : "inset-y-0 right-4 left-16 content-center",
+            : "inset-y-0 right-0 left-36 content-center",
         )}
       >
         {items.map((item) => (
           <div
             key={item.id}
             className={cn(
-              "relative flex h-5 items-center",
-              isHorizontal ? "w-5 justify-center" : undefined,
+              "relative flex items-center",
+              isHorizontal ? "h-5 w-5 justify-center" : "h-[0.6rem]",
             )}
           >
             {item.id === displayedId ? (

@@ -65,6 +65,7 @@ export default function BlogToc({
       items.map((item) => ({
         id: item.id,
         label: item.text,
+        level: item.level,
         href: `#${item.id}`,
       })),
     [items],
@@ -139,6 +140,10 @@ export default function BlogToc({
 
   const activeItem = items.find((item) => item.id === activeId);
   const activeLabel = activeItem?.text ?? title;
+  const completedCount =
+    progress >= 1
+      ? items.length
+      : Math.max(0, items.findIndex((item) => item.id === activeId));
 
   // Slide the label with the page: scrolling down flows the title upward,
   // scrolling up brings it back down.
@@ -162,6 +167,7 @@ export default function BlogToc({
           items={railItems}
           orientation="vertical"
           activeId={activeId ?? undefined}
+          completedCount={completedCount}
           onActiveChange={setActiveId}
           className="min-h-0"
           renderPreview={(item) => (

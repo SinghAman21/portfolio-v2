@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Cutive+Mono&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/700.css" rel="stylesheet">
+<style>
+@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+</style>
+</helmet>
+<div style="width:1200px;height:630px;background:#0A0A0A;position:relative;overflow:hidden;font-family:'Cutive Mono',monospace;">
+  <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);background-size:22px 22px;"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(circle at 22% 40%, rgba(255,255,255,0.03), transparent 60%);"></div>
+
+  <div style="position:absolute;left:96px;top:230px;">
+    <div style="display:flex;align-items:baseline;gap:6px;white-space:nowrap;">
+      <h1 style="margin:0;font-family:'Cutive Mono',monospace;font-weight:400;font-size:104px;line-height:0.92;letter-spacing:-2px;color:#EDEDED;-webkit-text-stroke:1.4px #EDEDED;white-space:nowrap;">Aman Singh</h1>
+      <span style="display:inline-block;width:26px;height:96px;background:#22C55E;box-shadow:0 0 24px rgba(34,197,94,0.55);animation:blink 1.1s step-end infinite;transform:translateY(6px);"></span>
+    </div>
+    <div style="margin-top:26px;font-size:27px;font-weight:500;letter-spacing:1px;color:#8A8A8A;">Backend&nbsp;·&nbsp;Infrastructure&nbsp;·&nbsp;Full-Stack</div>
+  </div>
+
+  <div style="position: absolute; left: 96px; bottom: 70px; font-size: 23px; color: #5BFF71; letter-spacing: 0.5px">
+    <span style="color:#22C55E;">~</span> building scalable systems
+  </div>
+
+  <div style="position: absolute; right: 80px; bottom: 70px; font-size: 21px; color: #B5B0B0; letter-spacing: 0.5px">singhaman.me</div>
+
+  <div style="position:absolute;left:96px;right:80px;top:170px;height:1px;background:linear-gradient(90deg, rgba(59,130,246,0.0), rgba(237,237,237,0.14) 30%, rgba(237,237,237,0.14) 70%, rgba(59,130,246,0.0));"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1200,&quot;height&quot;:630}}"></script>
+</body>
+</html>

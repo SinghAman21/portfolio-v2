@@ -8,6 +8,17 @@ import remarkGfm from "remark-gfm";
 import { Pre } from "./mdx-pre";
 import { slugify } from "@/lib/toc";
 import { Term } from "./mdx-term";
+import AbuseControlFlow from "./blog/abuse-control-flow";
+import {
+  BanScopeDiagram,
+  DistinctBurstDiagram,
+  FingerprintDriftDiagram,
+  NetworkFeedReplicaDiagram,
+  NetworkPrivacyDiagram,
+  PersonGroupDiagram,
+  ReviewScoreDiagram,
+  SessionResilienceDiagram,
+} from "./blog/abuse-control-illustrations";
 
 const options = {
   mdxOptions: {
@@ -297,6 +308,15 @@ const components = {
   th: TableHeader,
   td: TableCell,
   Term,
+  AbuseControlFlow,
+  SessionResilienceDiagram,
+  FingerprintDriftDiagram,
+  NetworkPrivacyDiagram,
+  NetworkFeedReplicaDiagram,
+  ReviewScoreDiagram,
+  DistinctBurstDiagram,
+  BanScopeDiagram,
+  PersonGroupDiagram,
 };
 
 export function CustomMDX(props: any) {
