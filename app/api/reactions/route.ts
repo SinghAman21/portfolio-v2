@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseAdmin } from "@/lib/supabase";
+import { getDb } from "@/lib/db";
 import { getClientIp, hashIp } from "@/lib/ip";
 import {
   isReactionType,
@@ -21,27 +21,26 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const supabase = getSupabaseAdmin();
+    const sql = getDb();
     const ipHash = hashIp(getClientIp(req));
 
-    const [{ data: stats }, { data: mine }] = await Promise.all([
-      supabase
-        .from("blog_stats")
-        .select("reaction_counts, view_count")
-        .eq("blog_slug", slug)
-        .maybeSingle<StatsRow>(),
-      supabase
-        .from("blog_reactions")
-        .select("reaction_type")
-        .eq("blog_slug", slug)
-        .eq("ip_hash", ipHash)
-        .returns<{ reaction_type: ReactionType }[]>(),
+    const [stats, mine] = await Promise.all([
+      sql<StatsRow[]>`
+        select reaction_counts, view_count
+        from portfolio.blog_stats
+        where blog_slug = ${slug}
+      `,
+      sql<{ reaction_type: ReactionType }[]>`
+        select reaction_type
+        from portfolio.blog_reactions
+        where blog_slug = ${slug} and ip_hash = ${ipHash}
+      `,
     ]);
 
     return NextResponse.json({
-      counts: normalizeCounts(stats?.reaction_counts ?? null),
-      viewCount: stats?.view_count ?? 0,
-      reacted: (mine ?? []).map((r) => r.reaction_type),
+      counts: normalizeCounts(stats[0]?.reaction_counts ?? null),
+      viewCount: stats[0]?.view_count ?? 0,
+      reacted: mine.map((r) => r.reaction_type),
     });
   } catch (err) {
     console.error("GET /api/reactions failed:", err);
@@ -68,45 +67,42 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const supabase = getSupabaseAdmin();
+    const sql = getDb();
     const ipHash = hashIp(getClientIp(req));
 
     // Is this reaction already present for this visitor?
-    const { data: existing } = await supabase
-      .from("blog_reactions")
-      .select("id")
-      .eq("blog_slug", slug)
-      .eq("reaction_type", reaction)
-      .eq("ip_hash", ipHash)
-      .maybeSingle<{ id: string }>();
+    const existing = await sql<{ id: string }[]>`
+      select id from portfolio.blog_reactions
+      where blog_slug = ${slug}
+        and reaction_type = ${reaction}
+        and ip_hash = ${ipHash}
+    `;
 
     let active: boolean;
-    if (existing) {
-      const { error } = await supabase
-        .from("blog_reactions")
-        .delete()
-        .eq("id", existing.id);
-      if (error) throw error;
+    if (existing[0]) {
+      await sql`
+        delete from portfolio.blog_reactions
+        where id = ${existing[0].id}
+      `;
       active = false;
     } else {
-      const { error } = await supabase
-        .from("blog_reactions")
-        .insert([{ blog_slug: slug, reaction_type: reaction, ip_hash: ipHash }]);
-      // 23505 = unique violation (double-click race) — treat as already-added, not an error.
-      if (error && error.code !== "23505") throw error;
+      await sql`
+        insert into portfolio.blog_reactions (blog_slug, reaction_type, ip_hash)
+        values (${slug}, ${reaction}, ${ipHash})
+        on conflict (blog_slug, reaction_type, ip_hash) do nothing
+      `;
       active = true;
     }
 
     // Trigger has refreshed blog_stats; read the fresh counts back.
-    const { data: stats } = await supabase
-      .from("blog_stats")
-      .select("reaction_counts")
-      .eq("blog_slug", slug)
-      .maybeSingle<Pick<StatsRow, "reaction_counts">>();
+    const stats = await sql<Pick<StatsRow, "reaction_counts">[]>`
+      select reaction_counts from portfolio.blog_stats
+      where blog_slug = ${slug}
+    `;
 
     return NextResponse.json({
       active,
-      counts: normalizeCounts(stats?.reaction_counts ?? null),
+      counts: normalizeCounts(stats[0]?.reaction_counts ?? null),
     });
   } catch (err) {
     console.error("POST /api/reactions failed:", err);

@@ -1,5 +1,6 @@
 -- Blog reactions schema
 -- Run this in the Supabase SQL editor (or via the CLI) to provision the tables.
+-- The API route connects directly to Postgres through DATABASE_URL.
 --
 -- Design:
 --   blog_reactions -> source of truth, one row per (post, reaction, ip). Enforces spam rules.
@@ -64,7 +65,7 @@ create trigger trg_sync_blog_reaction_counts
   after insert or delete on portfolio.blog_reactions
   for each row execute function portfolio.sync_blog_reaction_counts();
 
--- 4. Atomic view increment (called from the API route) -----------------------
+-- 4. Atomic view increment (available for view tracking) --------------------
 create or replace function portfolio.increment_view(p_slug text)
 returns integer
 language plpgsql
@@ -85,8 +86,8 @@ end;
 $$;
 
 -- 5. Row Level Security ------------------------------------------------------
--- The API route uses the service_role key, which bypasses RLS. We still lock
--- down the anon key so nobody can read/write these tables directly.
+-- The API route connects with a server-only database credential. Keep RLS
+-- enabled so direct Data API access still follows its policies.
 alter table portfolio.blog_reactions enable row level security;
 alter table portfolio.blog_stats     enable row level security;
 
@@ -96,4 +97,4 @@ create policy "blog_stats read" on portfolio.blog_stats
   for select using (true);
 
 -- No anon policies on blog_reactions => anon cannot read ip_hash or write.
--- All writes go through the service_role key on the server.
+-- All application writes go through the database connection on the server.
