@@ -24,6 +24,7 @@ export function getSupabaseAdmin() {
   }
 
   cached = createClient<Database>(url, serviceKey, {
+    db: { schema: "portfolio" },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return cached;

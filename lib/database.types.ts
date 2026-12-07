@@ -5,7 +5,7 @@
 import type { ReactionType } from "@/lib/reactions";
 
 export type Database = {
-  public: {
+  portfolio: {
     Tables: {
       blog_reactions: {
         Row: {
@@ -22,7 +22,7 @@ export type Database = {
           ip_hash: string;
           created_at?: string;
         };
-        Update: Partial<Database["public"]["Tables"]["blog_reactions"]["Insert"]>;
+        Update: Partial<Database["portfolio"]["Tables"]["blog_reactions"]["Insert"]>;
         Relationships: [];
       };
       blog_stats: {
@@ -38,7 +38,7 @@ export type Database = {
           reaction_counts?: Record<string, number>;
           updated_at?: string;
         };
-        Update: Partial<Database["public"]["Tables"]["blog_stats"]["Insert"]>;
+        Update: Partial<Database["portfolio"]["Tables"]["blog_stats"]["Insert"]>;
         Relationships: [];
       };
     };
