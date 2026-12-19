@@ -61,7 +61,7 @@ export const resumeWorkExperience: WorkExperienceItem[] = [
   },
   {
     company: "Actrun",
-    title: "Backend Engineer Intern",
+    title: "Founding Engineer",
     location: "Maryland, US (Remote)",
     period: "Feb 2026 - Jun 2026",
     points: [

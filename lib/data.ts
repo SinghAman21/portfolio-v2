@@ -152,7 +152,7 @@ export const Experience = [
     companySite: "https://artifexone.com",
   },
   {
-    title: "Backend Engineer Intern",
+    title: "Founding Engineer",
     year: "March 2026 - Jun 2026",
     company: "Actrun",
     description: [
